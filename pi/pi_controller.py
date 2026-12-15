@@ -2,29 +2,36 @@ import requests
 import time
 import random
 import click
+from sense_hat import SenseHat
+
+sense = SenseHat()
 
 
 def get_direction():
     d_long = 0
     d_la = 0
     send_vel = False
-    c = click.getchar()
-    if c =='a':
+    event = sense.stick.wait_for_event()
+ 
+    if event.action == 'released':
+        return 0, 0, False
+
+    if event.direction =='left':
         click.echo('Left')
         send_vel = True
         d_long = -1
         d_la = 0
-    elif c == 'd':
+    elif event.direction == 'right':
         click.echo('Right')
         send_vel = True
         d_long = 1
         d_la = 0
-    elif c =='w':
+    elif event.direction =='up':
         click.echo('Up')
         send_vel = True
         d_long = 0
         d_la = 1
-    elif c == 's':
+    elif event.direction == 'down':
         click.echo('Down')
         send_vel = True
         d_long = 0
@@ -39,6 +46,7 @@ def get_direction():
 
 if __name__ == "__main__":
     SERVER_URL = "http://127.0.0.1:5000/drone"
+
     while True:
         d_long, d_la, send_vel = get_direction()
         if send_vel:
